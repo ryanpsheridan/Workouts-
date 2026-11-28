@@ -44,6 +44,9 @@
     --r-md: 18px;
     --top-h: calc(52px + env(safe-area-inset-top));
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --t-press: 120ms;   /* :active scale and tap backgrounds */
+    --t-state: 180ms;   /* color and opacity state changes */
+    --t-surface: 280ms; /* sheet, page transitions */
     --font: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
     color-scheme: dark;
   }
@@ -65,7 +68,7 @@
   #app { max-width: 560px; margin: 0 auto; }
 
   /* ---------- View transitions (Safari 18+) with a plain fade-up fallback ---------- */
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.34s; animation-timing-function: var(--ease); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--t-surface); animation-timing-function: var(--ease); }
   html.vt-fwd::view-transition-old(root) { animation-name: vt-out-l; }
   html.vt-fwd::view-transition-new(root) { animation-name: vt-in-r; }
   html.vt-back::view-transition-old(root) { animation-name: vt-out-r; }
@@ -74,14 +77,19 @@
   @keyframes vt-out-l { to { transform: translateX(-10%); opacity: 0; } }
   @keyframes vt-in-l { from { transform: translateX(-10%); opacity: 0; } }
   @keyframes vt-out-r { to { transform: translateX(28%); opacity: 0; } }
-  .enter { animation: enter 0.32s var(--ease); }
+  .enter { animation: enter var(--t-surface) var(--ease); }
   /* Opacity only: a transform on .session makes iOS Safari anchor the fixed dock to it instead of the viewport */
   @keyframes enter { from { opacity: 0; } }
 
+  /* Reduce motion: nothing travels or scales, but state changes still fade so they stay readable */
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
-      animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;
-    }
+    *, *::before, *::after { transition-property: opacity, background-color, border-color, color !important; scroll-behavior: auto !important; }
+    .ex.just-done .ex-idx, .timer-btn.ding { animation: none; }
+    .tb-title { transform: none; }
+    .sheet { transform: none; opacity: 0; }
+    .sheet-open .sheet { opacity: 1; }
+    .toast { transform: translate(-50%, 0); opacity: 0; pointer-events: none; }
+    .toast.show { opacity: 1; }
   }
 
   /* =====================================================================
@@ -110,7 +118,7 @@
   .card {
     position: relative; display: flex; align-items: center; gap: 16px;
     padding: 16px; border-radius: var(--r-lg); background: var(--s1); border: 1px solid var(--line);
-    transition: transform 0.16s var(--ease), background-color 0.16s ease;
+    transition: transform var(--t-press) var(--ease), background-color var(--t-state) var(--ease);
   }
   .card:active { transform: scale(0.98); background: var(--s2); }
   .card-letter {
@@ -132,7 +140,7 @@
 
   /* Links list */
   .list { border-radius: var(--r-lg); background: var(--s1); border: 1px solid var(--line); overflow: hidden; }
-  .li { display: flex; align-items: center; gap: 14px; padding: 15px 16px; font-size: 16px; transition: background-color 0.12s ease; }
+  .li { display: flex; align-items: center; gap: 14px; padding: 15px 16px; font-size: 16px; transition: background-color var(--t-press) var(--ease); }
   .li + .li { border-top: 1px solid var(--line); }
   .li:active { background: var(--s2); }
   .li-ico { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--s2); color: var(--ink-2); }
@@ -146,23 +154,27 @@
     position: fixed; top: 0; left: 0; right: 0; z-index: 30; height: var(--top-h);
     padding: env(safe-area-inset-top) 8px 0;
     display: flex; align-items: center; gap: 6px;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    transition: border-color var(--t-state) var(--ease);
     border-bottom: 1px solid transparent;
   }
-  .topbar.scrolled {
-    background: rgba(0,0,0,0.86); border-bottom-color: var(--line);
-    -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  /* Blur lives on its own layer so it can fade in; backdrop-filter itself can't be cheaply animated */
+  .topbar::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: rgba(0,0,0,0.86); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    opacity: 0; transition: opacity var(--t-state) var(--ease);
   }
+  .topbar.scrolled { border-bottom-color: var(--line); }
+  .topbar.scrolled::before { opacity: 1; }
   .topbar-in { max-width: 560px; margin: 0 auto; width: 100%; display: flex; align-items: center; gap: 6px; }
   .back {
     flex: none; height: 40px; padding: 0 12px 0 6px; border-radius: 20px; display: flex; align-items: center; gap: 2px;
-    font-size: 16px; color: var(--ink); transition: background-color 0.12s ease;
+    font-size: 16px; color: var(--ink); transition: background-color var(--t-press) var(--ease);
   }
   .back:active { background: var(--s2); }
   .back svg { width: 24px; height: 24px; }
-  .tb-title { flex: 1; text-align: center; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; opacity: 0; transform: translateY(6px); transition: opacity 0.2s ease, transform 0.2s var(--ease); }
+  .tb-title { flex: 1; text-align: center; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; opacity: 0; transform: translateY(6px); transition: opacity var(--t-state) var(--ease), transform var(--t-state) var(--ease); }
   .topbar.titled .tb-title { opacity: 1; transform: none; }
-  .cnt { font-weight: 700; transition: color 0.25s ease; }
+  .cnt { font-weight: 700; transition: color var(--t-state) var(--ease); }
   .tb-right { flex: none; min-width: 78px; text-align: right; padding-right: 10px; font-size: 13px; color: var(--ink-2); }
 
   .session { padding: var(--top-h) 0 calc(env(safe-area-inset-bottom) + 120px); position: relative; }
@@ -184,7 +196,7 @@
   .chip {
     flex: none; height: 34px; padding: 0 14px; border-radius: 17px; font-size: 13.5px; font-weight: 500;
     color: var(--ink-2); background: var(--s2); white-space: nowrap;
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+    transition: background-color var(--t-state) var(--ease), color var(--t-state) var(--ease), transform var(--t-press) var(--ease);
   }
   .chip:active { transform: scale(0.95); }
   .chip.on { background: var(--ink); color: #000; }
@@ -216,24 +228,25 @@
     position: relative; width: 34px; height: 34px; border-radius: 50%; margin-top: 1px;
     display: grid; place-items: center; font-size: 12.5px; font-weight: 600; color: var(--ink-2);
     background: var(--s2); box-shadow: inset 0 0 0 1px var(--line-2);
-    transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+    transition: background-color var(--t-state) var(--ease), color var(--t-state) var(--ease), transform var(--t-press) var(--ease), box-shadow var(--t-state) var(--ease);
   }
-  .ex-idx:active { transform: scale(0.88); }
+  .ex-idx:active { transform: scale(0.94); }
   .ex-idx svg { display: none; width: 16px; height: 16px; }
-  .ex.done .ex-idx { background: var(--a); color: var(--on-a); box-shadow: none; animation: pop 0.26s var(--ease); }
+  .ex.done .ex-idx { background: var(--a); color: var(--on-a); box-shadow: none; }
+  .ex.just-done .ex-idx { animation: pop 0.26s var(--ease); }
   .ex.done .ex-idx span { display: none; }
   .ex.done .ex-idx svg { display: block; }
   .ex.done .ex-main { opacity: 0.4; }
   @keyframes pop { 50% { transform: scale(1.14); } }
-  .ex-main { min-width: 0; transition: opacity 0.2s ease; }
+  .ex-main { min-width: 0; transition: opacity var(--t-state) var(--ease); }
   .ex-top { display: flex; gap: 10px; align-items: flex-start; }
   .ex-name { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; padding-top: 6px; }
   .ex-alt { display: block; font-size: 13px; font-weight: 400; color: var(--ink-3); letter-spacing: 0; margin-top: 2px; }
   .play {
     flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
-    background: var(--s2); color: var(--ink); transition: transform 0.12s ease, background-color 0.12s ease;
+    background: var(--s2); color: var(--ink); transition: transform var(--t-press) var(--ease), background-color var(--t-press) var(--ease);
   }
-  .play:active { transform: scale(0.9); background: var(--s3); }
+  .play:active { transform: scale(0.94); background: var(--s3); }
   .play svg { width: 13px; height: 13px; margin-left: 2px; }
   .play.ig svg { width: 16px; height: 16px; margin-left: 0; }
   .ex-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; }
@@ -267,7 +280,7 @@
   .timer-btn {
     flex: none; height: 56px; min-width: 56px; padding: 0 16px; border-radius: 28px; display: flex; align-items: center; justify-content: center; gap: 8px;
     background: var(--s2); border: 1px solid var(--line-2); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums;
-    transition: transform 0.12s ease, background-color 0.2s ease, color 0.2s ease;
+    transition: transform var(--t-press) var(--ease), background-color var(--t-state) var(--ease), color var(--t-state) var(--ease);
   }
   .timer-btn:active { transform: scale(0.95); }
   .timer-btn svg.ico { width: 22px; height: 22px; }
@@ -281,7 +294,7 @@
     flex: 1; height: 56px; border-radius: 28px; font-size: 17px; font-weight: 650; letter-spacing: -0.02em;
     background: var(--a); color: var(--on-a); display: flex; align-items: center; justify-content: center; gap: 8px;
     box-shadow: 0 10px 30px color-mix(in srgb, var(--a) 28%, transparent);
-    transition: transform 0.12s ease, background-color 0.2s ease, color 0.2s ease;
+    transition: transform var(--t-press) var(--ease), background-color var(--t-state) var(--ease), color var(--t-state) var(--ease);
   }
   .finish:active { transform: scale(0.97); }
   .finish svg { width: 20px; height: 20px; }
@@ -289,12 +302,13 @@
   .finish.logged b { color: var(--a); font-weight: 650; }
 
   /* Rest timer sheet */
-  .scrim { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.55); opacity: 0; transition: opacity 0.22s ease; }
+  .scrim { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.55); opacity: 0; transition: opacity var(--t-state) var(--ease); }
   .sheet {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 51; max-width: 560px; margin: 0 auto;
     padding: 10px 16px calc(env(safe-area-inset-bottom) + 16px); border-radius: 28px 28px 0 0;
     background: #121316; border-top: 1px solid var(--line-2);
-    transform: translateY(105%); transition: transform 0.32s var(--ease);
+    transform: translateY(105%); transition: transform var(--t-surface) var(--ease);
+    touch-action: none; /* drag-to-dismiss owns vertical gestures here */
   }
   .sheet-open .scrim { opacity: 1; }
   .sheet-open .sheet { transform: none; }
@@ -302,7 +316,7 @@
   .sheet h4 { font-size: 20px; font-weight: 650; letter-spacing: -0.03em; padding: 0 4px; }
   .sheet p { font-size: 13.5px; color: var(--ink-3); padding: 2px 4px 0; }
   .opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
-  .opt { height: 72px; border-radius: 18px; background: var(--s2); font-size: 22px; font-weight: 650; letter-spacing: -0.03em; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform 0.12s ease, background-color 0.12s ease; }
+  .opt { height: 72px; border-radius: 18px; background: var(--s2); font-size: 22px; font-weight: 650; letter-spacing: -0.03em; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform var(--t-press) var(--ease), background-color var(--t-press) var(--ease); }
   .opt small { font-size: 11px; font-weight: 500; color: var(--ink-3); letter-spacing: 0.04em; }
   .opt:active { transform: scale(0.95); background: var(--s3); }
   .sheet-x { width: 100%; height: 52px; margin-top: 10px; border-radius: 16px; font-size: 16px; color: var(--ink-2); }
@@ -313,9 +327,9 @@
     transform: translate(-50%, -140%); padding: 10px 16px; border-radius: 99px;
     background: var(--ink); color: #000; font-size: 14px; font-weight: 600; white-space: nowrap;
     display: flex; align-items: center; gap: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    transition: transform 0.4s var(--ease);
+    transition: transform var(--t-state) var(--ease), opacity var(--t-state) var(--ease);
   }
-  .toast.show { transform: translate(-50%, 0); }
+  .toast.show { transform: translate(-50%, 0); transition-duration: 0.26s; }
   .toast svg { width: 16px; height: 16px; }
 </style>
 </head>
@@ -698,7 +712,7 @@ function closeSheet(instant) {
   const el = document.getElementById("sheet");
   if (!el) return;
   document.body.classList.remove("sheet-open");
-  if (instant) el.remove(); else setTimeout(() => el.remove(), 320);
+  if (instant) el.remove(); else setTimeout(() => el.remove(), 300);
 }
 
 // ---------------------------------------------------------------------------
@@ -778,6 +792,8 @@ document.addEventListener("click", e => {
     const ex = idx.closest(".ex");
     const on = !ex.classList.contains("done");
     ex.classList.toggle("done", on);
+    if (on) { ex.classList.add("just-done"); idx.addEventListener("animationend", () => ex.classList.remove("just-done"), { once: true }); }
+    else ex.classList.remove("just-done");
     idx.setAttribute("aria-pressed", String(on));
     freshMarks();
     if (on) MARKS.on[ex.dataset.key] = 1; else delete MARKS.on[ex.dataset.key];
@@ -821,14 +837,46 @@ document.addEventListener("visibilitychange", () => {
 let swipe = null;
 document.addEventListener("touchstart", e => {
   const p = e.touches[0];
-  swipe = route() && p.clientX < 24 ? { x: p.clientX, y: p.clientY } : null;
+  swipe = route() && e.touches.length === 1 && p.clientX < 24 ? { x: p.clientX, y: p.clientY, t: e.timeStamp } : null;
 }, { passive: true });
 document.addEventListener("touchend", e => {
   if (!swipe) return;
   const p = e.changedTouches[0];
-  if (p.clientX - swipe.x > 70 && Math.abs(p.clientY - swipe.y) < 60) goHome();
+  const dx = p.clientX - swipe.x, dy = p.clientY - swipe.y;
+  const fast = dx > 24 && dx / Math.max(1, e.timeStamp - swipe.t) > 0.5;
+  if ((dx > 70 || fast) && Math.abs(dy) < 60) goHome();
   swipe = null;
 }, { passive: true });
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) swipe = null; }, { passive: true });
+
+// Rest sheet: drag down to dismiss. Pointer capture keeps it on one finger,
+// dragging up past the top rubber-bands, and a flick or a long pull closes it.
+let drag = null;
+document.addEventListener("pointerdown", e => {
+  const el = e.target.closest(".sheet");
+  if (!el || drag || e.target.closest("button")) return;
+  drag = { id: e.pointerId, el, scrim: el.previousElementSibling, y0: e.clientY, dy: 0, t: e.timeStamp, v: 0 };
+  el.setPointerCapture(e.pointerId);
+  el.style.transition = drag.scrim.style.transition = "none";
+});
+document.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const raw = e.clientY - drag.y0;
+  const dy = raw < 0 ? -Math.sqrt(-raw) * 2 : raw;
+  drag.v = (dy - drag.dy) / Math.max(1, e.timeStamp - drag.t);
+  drag.dy = dy; drag.t = e.timeStamp;
+  drag.el.style.transform = `translateY(${dy}px)`;
+  drag.scrim.style.opacity = String(Math.max(0, 1 - dy / drag.el.offsetHeight));
+});
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { el, scrim, dy, v } = drag; drag = null;
+  el.style.transition = scrim.style.transition = "";
+  el.style.transform = scrim.style.opacity = "";
+  if (dy > el.offsetHeight * 0.35 || v > 0.5) closeSheet();
+}
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
 
 render();
 </script>

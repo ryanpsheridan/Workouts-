@@ -27,6 +27,10 @@
   }
 
   :root {
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --t-press: 120ms;   /* :active scale and tap backgrounds */
+    --t-state: 180ms;   /* color and opacity state changes */
+    --t-surface: 280ms; /* sheet, page transitions */
     --bg: #000;
     --surface: #0d0e10;
     --ink: #f4f5f7;
@@ -73,10 +77,11 @@
   /* Honour the OS "reduce motion" setting - this page smooth-scrolls between
      sections and animates panels in. The JS scroll calls check the same setting. */
   @media (prefers-reduced-motion: reduce) {
+    /* No travel or scale, but color and opacity changes still fade so state stays readable */
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      transition-property: opacity, background-color, border-color, color !important;
       scroll-behavior: auto !important;
     }
   }
@@ -89,9 +94,9 @@
   .back-link {
     flex: none; width: 34px; height: 34px; display: grid; place-items: center;
     color: var(--ink); -webkit-tap-highlight-color: transparent;
-    transition: transform 0.12s ease, opacity 0.12s ease;
+    transition: transform var(--t-press) var(--ease), opacity var(--t-press) var(--ease);
   }
-  .back-link:active { transform: scale(0.9); opacity: 0.7; }
+  .back-link:active { transform: scale(0.94); opacity: 0.7; }
   .back-link svg { width: 20px; height: 20px; }
   .header-left { flex: none; display: flex; align-items: center; gap: 10px; }
 
@@ -126,7 +131,7 @@
     width: 100%; font-family: inherit; font-size: 15px; color: var(--ink);
     background: var(--field); border: 1px solid var(--line); border-radius: 11px;
     padding: 11px 13px 11px 37px; -webkit-appearance: none; appearance: none;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color var(--t-state) var(--ease), border-color var(--t-state) var(--ease);
   }
   #search:focus { outline: none; background: var(--surface); border-color: var(--link-border); }
   #search:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
@@ -150,7 +155,7 @@
     flex: none; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line);
     background: var(--surface); font-family: inherit; font-size: 12.5px; font-weight: 400;
     color: var(--ink-2); cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent;
-    transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    transition: transform var(--t-press) var(--ease), background-color var(--t-state) var(--ease), border-color var(--t-state) var(--ease), color var(--t-state) var(--ease);
   }
   .chip:active { transform: scale(0.96); }
   .chip.active { border-color: transparent; color: #fff; }
