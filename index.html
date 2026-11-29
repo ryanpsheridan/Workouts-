@@ -64,8 +64,10 @@
   a { color: inherit; text-decoration: none; }
   :focus-visible { outline: 2px solid var(--a); outline-offset: 3px; border-radius: 6px; }
   .num { font-variant-numeric: tabular-nums; }
+  ::selection { background: color-mix(in srgb, var(--a) 45%, transparent); color: var(--ink); }
+  input, textarea { caret-color: var(--a); }
 
-  #app { max-width: 560px; margin: 0 auto; }
+  #app, .swipe-app { max-width: 560px; margin: 0 auto; }
 
   /* ---------- View transitions (Safari 18+) with a plain fade-up fallback ---------- */
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--t-surface); animation-timing-function: var(--ease); }
@@ -80,6 +82,15 @@
   .enter { animation: enter var(--t-surface) var(--ease); }
   /* Opacity only: a transform on .session makes iOS Safari anchor the fixed dock to it instead of the viewport */
   @keyframes enter { from { opacity: 0; } }
+
+  /* Interactive edge swipe back: home is drawn underneath, the session follows the finger */
+  html.swiping body { background: transparent; }
+  .swipe-under { position: fixed; inset: 0; z-index: -3; overflow: hidden; pointer-events: none; background: var(--bg); }
+  .swipe-home { will-change: transform; }
+  .swipe-dim { position: absolute; inset: 0; background: #000; opacity: 0.5; }
+  .swipe-panel { position: fixed; inset: 0; z-index: -2; pointer-events: none; background: var(--bg); box-shadow: -10px 0 30px rgba(0,0,0,0.55); }
+  html.swipe-settle .session > *, html.swipe-settle .swipe-panel, html.swipe-settle .swipe-home { transition: transform var(--t-surface) var(--ease) !important; }
+  html.swipe-settle .swipe-dim { transition: opacity var(--t-surface) var(--ease) !important; }
 
   /* Reduce motion: nothing travels or scales, but state changes still fade so they stay readable */
   @media (prefers-reduced-motion: reduce) {
@@ -108,7 +119,7 @@
     background: color-mix(in srgb, var(--lower) 12%, var(--s1)); border: 1px solid color-mix(in srgb, var(--lower) 28%, transparent);
     font-size: 15px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--lower);
   }
-  .banner::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--lower); box-shadow: 0 0 12px var(--lower); }
+  .banner::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--lower); }
 
   /* Session rows */
   .group-h { display: flex; align-items: baseline; justify-content: space-between; margin: 30px 4px 10px; }
@@ -130,12 +141,18 @@
   .card-focus { font-size: 13.5px; color: var(--ink-2); line-height: 1.35; margin-top: 3px; }
   .card-when { font-size: 12px; color: var(--ink-3); margin-top: 5px; }
   .badge { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 8px; border-radius: 99px; background: var(--a); color: var(--on-a); }
-  .card.golf { gap: 14px; }
-  .golf-ico { flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--a) 16%, transparent); color: var(--a); }
-  .golf-ico svg { width: 24px; height: 24px; }
-  .golf-txt { flex: 1; min-width: 0; }
-  .golf-txt b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
-  .golf-txt span { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; line-height: 1.35; }
+  .card-letter svg { width: 26px; height: 26px; }
+
+  /* App shortcuts: same card, two up, stacked so the names fit at phone width */
+  .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .card.app { flex-direction: column; align-items: stretch; gap: 14px; }
+  .app-top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .app .card-letter { width: 48px; height: 48px; border-radius: 15px; }
+  .app .card-letter svg { width: 24px; height: 24px; }
+  .app .ext { width: 18px; height: 18px; color: var(--ink-3); }
+  .app .card-title { font-size: 17px; }
+  .app-google .card-letter { background: var(--ink); color: #0a0b0c; }
+  .app-spotify .card-letter { background: #1ed760; color: #0a0b0c; }
   .chev-r { flex: none; width: 16px; height: 16px; color: var(--ink-3); }
 
   /* Links list */
@@ -344,7 +361,6 @@
 // ---------------------------------------------------------------------------
 const ROTATION = PROGRAMS.split.days;
 const DAY = Object.fromEntries(ALL_DAYS.map(d => [d.id, d]));
-const TYPE_NAME = { lower: "Lower", upper: "Upper", golf: "Golf", recovery: "Recovery", full: "Full" };
 
 const store = {
   get(k, fallback) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? fallback : v; } catch (e) { return fallback; } },
@@ -440,6 +456,7 @@ const I = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.5-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg>',
   timer: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg>',
+  ext: '<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>',
   flag: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3a1 1 0 0 1 1 1v16.2a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1z"/><path d="M9.4 4.5h7.9a.7.7 0 0 1 .53 1.16l-2.2 2.52 2.2 2.53a.7.7 0 0 1-.53 1.16H9.4z"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
   history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>',
@@ -456,12 +473,12 @@ function homeHtml() {
   const weekday = now.toLocaleDateString("en-US", { weekday: "long" });
   const dateStr = now.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const nextId = upNext();
-  const card = id => {
+  const card = (id, tile, title) => {
     const d = DAY[id];
     return `<a class="card" href="#${id}" style="--a:var(--${d.type})">
-      <div class="card-letter">${d.tile || d.label.slice(-1)}</div>
+      <div class="card-letter">${tile || d.tile || d.label.slice(-1)}</div>
       <div class="card-body">
-        <div class="card-title">${d.label}</div>
+        <div class="card-title">${title || d.label}</div>
         <div class="card-focus">${d.focus}</div>
         <div class="card-when">${agoText(lastDone(id))}</div>
       </div>
@@ -470,20 +487,15 @@ function homeHtml() {
   };
 
   const recovery = `
-    <div class="group-h"><h2>Optional</h2><span>${agoText(lastDone("recovery"))}</span></div>
+    <div class="group-h"><h2>Optional</h2></div>
     ${card("recovery")}`;
 
-  const golf = DAY["pre-golf"];
   const golfCard = `
-    <div class="group-h"><h2>Golf</h2><span>${agoText(lastDone("pre-golf"))}</span></div>
-    <a class="card golf" href="#pre-golf" style="--a:var(--golf)">
-      <span class="golf-ico">${I.flag}</span>
-      <span class="golf-txt"><b>Pre-round mobility</b><span>${golf.focus}</span></span>
-      ${I.chev}
-    </a>`;
+    <div class="group-h"><h2>Golf</h2></div>
+    ${card("pre-golf", I.flag, "Pre-round mobility")}`;
 
   const full = `
-    <div class="group-h"><h2>Full Body</h2><span>${agoText(lastDone("full-body"))}</span></div>
+    <div class="group-h"><h2>Full Body</h2></div>
     ${card("full-body")}`;
 
   const links = `
@@ -491,16 +503,24 @@ function homeHtml() {
     <div class="list">
       <a class="li" href="exercises.html"><span class="li-ico">${I.book}</span><span>Exercise library</span>${I.chev}</a>
       <a class="li" href="legacy.html"><span class="li-ico">${I.history}</span><span>Previous program</span>${I.chev}</a>
-      <a class="li" href="fitbit://" target="_blank" rel="noopener"><span class="li-ico">${I.google}</span><span>Google Health</span>${I.chev}</a>
       <a class="li" href="podcasts://" target="_blank" rel="noopener"><span class="li-ico">${I.podcasts}</span><span>Apple Podcasts</span>${I.chev}</a>
-      <a class="li" href="https://open.spotify.com" target="_blank" rel="noopener"><span class="li-ico">${I.spotify}</span><span>Spotify</span>${I.chev}</a>
     </div>`;
 
   return `<div class="home">
     <div class="h-top"><span class="wordmark">gym<b>pro</b></span><span class="h-date">${dateStr}</span></div>
     <h1 class="h-greet">${weekday}</h1>
     <div class="banner">Train with intensity</div>
-    <div class="rows">${ROTATION.map(card).join("")}</div>
+    <div class="rows">${ROTATION.map(id => card(id)).join("")}</div>
+    <div class="apps">
+      <a class="card app app-google" href="fitbit://" target="_blank" rel="noopener">
+        <div class="app-top"><div class="card-letter">${I.google}</div>${I.ext}</div>
+        <div class="card-title">Google Health</div>
+      </a>
+      <a class="card app app-spotify" href="https://open.spotify.com" target="_blank" rel="noopener">
+        <div class="app-top"><div class="card-letter">${I.spotify}</div>${I.ext}</div>
+        <div class="card-title">Spotify</div>
+      </a>
+    </div>
     ${full}
     ${recovery}
     ${golfCard}
@@ -576,7 +596,6 @@ function sessionHtml(d) {
     </div></header>
     <div class="s-glow"></div>
     <div class="s-hero">
-      <div class="kicker"><i></i>${d.type === "golf" ? "Before the round" : d.type === "recovery" ? "Optional day" : TYPE_NAME[d.type] + " body"}</div>
       <h1 class="s-title" id="s-title">${d.label}</h1>
       <div class="s-focus">${d.focus}</div>
     </div>
@@ -732,6 +751,7 @@ function render() {
   const id = route();
   const app = document.getElementById("app");
   closeSheet(true);
+  cleanupSwipe();
   if (id) {
     app.innerHTML = sessionHtml(DAY[id]);
     activeChip = 0;
@@ -771,11 +791,11 @@ function openDay(id) {
   navDir = "fwd";
   location.hash = id;
 }
-function goHome() {
+function goHome(animate = true) {
   if (!route()) return;
-  navDir = "back";
+  navDir = animate ? "back" : null;
   if (cameFromHome) { cameFromHome = false; history.back(); }
-  else { history.replaceState(null, "", location.pathname + location.search); navDir = null; navigate(render, "back"); }
+  else { history.replaceState(null, "", location.pathname + location.search); navDir = null; navigate(render, animate ? "back" : null); }
 }
 
 // ---------------------------------------------------------------------------
@@ -832,22 +852,77 @@ document.addEventListener("visibilitychange", () => {
   renderTimer();
 });
 
-// Edge swipe back. In the home-screen app there's no browser gesture to lean on,
-// so a swipe in from the left edge does what the Back button does.
-let swipe = null;
+// Edge swipe back. The home-screen app has no browser back gesture, so a swipe
+// in from the left edge drags the session off like iOS does: home sits underneath,
+// the page tracks the finger 1:1, and on release it finishes or springs back from
+// wherever it is. No second animation plays after the finger lifts.
+const STANDALONE = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+let swipe = null, settling = false;
+
+function swipeLayers() {
+  const session = document.querySelector(".session");
+  const under = document.createElement("div");
+  under.className = "swipe-under";
+  under.innerHTML = `<div class="swipe-home"><div class="swipe-app">${homeHtml()}</div></div><div class="swipe-dim"></div>`;
+  const panel = document.createElement("div");
+  panel.className = "swipe-panel";
+  document.body.append(under, panel);
+  document.documentElement.classList.add("swiping");
+  return { moving: [...session.children, panel], home: under.firstElementChild, dim: under.lastElementChild, under, panel };
+}
+function placeSwipe(L, x) {
+  const p = Math.min(1, x / innerWidth);
+  for (const el of L.moving) el.style.transform = `translate3d(${x}px,0,0)`;
+  L.home.style.transform = `translate3d(${-28 * (1 - p)}%, ${-homeScroll}px, 0)`;
+  L.dim.style.opacity = String(0.5 * (1 - p));
+}
+function cleanupSwipe() {
+  document.querySelectorAll(".swipe-under, .swipe-panel").forEach(el => el.remove());
+  document.documentElement.classList.remove("swiping", "swipe-settle");
+  document.querySelectorAll(".session > *").forEach(el => { el.style.transform = ""; });
+  swipe = null; settling = false;
+}
+function releaseSwipe(commit) {
+  const L = swipe && swipe.L;
+  if (!L) { swipe = null; return; }
+  settling = true; swipe = null;
+  document.documentElement.classList.add("swipe-settle");
+  placeSwipe(L, commit ? innerWidth : 0);
+  setTimeout(() => commit ? goHome(false) : cleanupSwipe(), 290);
+}
+
 document.addEventListener("touchstart", e => {
+  if (swipe) { if (e.touches.length > 1) releaseSwipe(false); return; }
   const p = e.touches[0];
-  swipe = route() && e.touches.length === 1 && p.clientX < 24 ? { x: p.clientX, y: p.clientY, t: e.timeStamp } : null;
+  if (!STANDALONE || settling || e.touches.length !== 1 || !route() || p.clientX > 28 || document.getElementById("sheet")) return;
+  swipe = { x0: p.clientX, y0: p.clientY, x: 0, t: e.timeStamp, v: 0, L: null };
 }, { passive: true });
-document.addEventListener("touchend", e => {
+
+document.addEventListener("touchmove", e => {
   if (!swipe) return;
-  const p = e.changedTouches[0];
-  const dx = p.clientX - swipe.x, dy = p.clientY - swipe.y;
-  const fast = dx > 24 && dx / Math.max(1, e.timeStamp - swipe.t) > 0.5;
-  if ((dx > 70 || fast) && Math.abs(dy) < 60) goHome();
-  swipe = null;
-}, { passive: true });
-document.addEventListener("touchmove", e => { if (e.touches.length > 1) swipe = null; }, { passive: true });
+  if (e.touches.length > 1) { releaseSwipe(false); return; }
+  const p = e.touches[0];
+  const dx = p.clientX - swipe.x0, dy = p.clientY - swipe.y0;
+  if (!swipe.L) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > dx) { swipe = null; return; }  // it's a scroll
+    if (dx < 8) return;
+    swipe.L = swipeLayers();
+  }
+  e.preventDefault();
+  const x = Math.max(0, dx);
+  // Smoothed so one jittery sample can't decide the outcome
+  swipe.v = 0.6 * (x - swipe.x) / Math.max(1, e.timeStamp - swipe.t) + 0.4 * swipe.v;
+  swipe.x = x; swipe.t = e.timeStamp;
+  placeSwipe(swipe.L, x);
+}, { passive: false });
+
+function endTouch(e) {
+  if (!swipe) return;
+  const v = e.timeStamp - swipe.t > 80 ? 0 : swipe.v;  // finger paused before lifting: no fling
+  releaseSwipe(swipe.x > innerWidth * 0.35 || v > 0.45);
+}
+document.addEventListener("touchend", endTouch, { passive: true });
+document.addEventListener("touchcancel", () => releaseSwipe(false), { passive: true });
 
 // Rest sheet: drag down to dismiss. Pointer capture keeps it on one finger,
 // dragging up past the top rubber-bands, and a flick or a long pull closes it.
