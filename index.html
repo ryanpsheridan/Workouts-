@@ -132,27 +132,27 @@
     transition: transform var(--t-press) var(--ease), background-color var(--t-state) var(--ease);
   }
   .card:active { transform: scale(0.98); background: var(--s2); }
-  .card-letter {
+  .card-tile {
     flex: none; width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center;
-    font-size: 26px; font-weight: 700; letter-spacing: -0.04em; color: var(--on-a); background: var(--a);
+    color: var(--on-a); background: var(--a);
   }
   .card-body { flex: 1; min-width: 0; }
   .card-title { font-size: 19px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.15; }
   .card-focus { font-size: 13.5px; color: var(--ink-2); line-height: 1.35; margin-top: 3px; }
   .card-when { font-size: 12px; color: var(--ink-3); margin-top: 5px; }
   .badge { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 8px; border-radius: 99px; background: var(--a); color: var(--on-a); }
-  .card-letter svg { width: 26px; height: 26px; }
+  .card-tile svg { width: 26px; height: 26px; }
 
   /* App shortcuts: same card, two up, stacked so the names fit at phone width */
   .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
   .card.app { flex-direction: column; align-items: stretch; gap: 14px; }
   .app-top { display: flex; align-items: flex-start; justify-content: space-between; }
-  .app .card-letter { width: 48px; height: 48px; border-radius: 15px; }
-  .app .card-letter svg { width: 24px; height: 24px; }
+  .app .card-tile { width: 48px; height: 48px; border-radius: 15px; }
+  .app .card-tile svg { width: 24px; height: 24px; }
   .app .ext { width: 18px; height: 18px; color: var(--ink-3); }
   .app .card-title { font-size: 17px; }
-  .app-google .card-letter { background: var(--ink); color: #0a0b0c; }
-  .app-spotify .card-letter { background: #1ed760; color: #0a0b0c; }
+  .app-google .card-tile { background: var(--ink); color: #0a0b0c; }
+  .app-spotify .card-tile { background: #1ed760; color: #0a0b0c; }
   .chev-r { flex: none; width: 16px; height: 16px; color: var(--ink-3); }
 
   /* Links list */
@@ -457,7 +457,6 @@ const I = {
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.5-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg>',
   timer: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg>',
   ext: '<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg>',
-  flag: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3a1 1 0 0 1 1 1v16.2a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1z"/><path d="M9.4 4.5h7.9a.7.7 0 0 1 .53 1.16l-2.2 2.52 2.2 2.53a.7.7 0 0 1-.53 1.16H9.4z"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
   history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>',
   google: '<svg viewBox="0 0 488 512" fill="currentColor"><path d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"/></svg>',
@@ -468,15 +467,24 @@ const I = {
 // ---------------------------------------------------------------------------
 // Home
 // ---------------------------------------------------------------------------
+// One icon per workout type, same 2px line style as the rest of the UI
+const TYPE_ICON = {
+  lower: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg>',
+  upper: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1"/><path d="M15 14a5 5 0 0 0-7.584 2"/><path d="M9.964 6.825C8.019 7.977 9.5 13 8 15"/></svg>',
+  full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/><path d="m9.6 14.4 4.8-4.8"/></svg>',
+  recovery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg>',
+  golf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>',
+};
+
 function homeHtml() {
   const now = new Date();
   const weekday = now.toLocaleDateString("en-US", { weekday: "long" });
   const dateStr = now.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const nextId = upNext();
-  const card = (id, tile, title) => {
+  const card = (id, title) => {
     const d = DAY[id];
     return `<a class="card" href="#${id}" style="--a:var(--${d.type})">
-      <div class="card-letter">${tile || d.tile || d.label.slice(-1)}</div>
+      <div class="card-tile">${TYPE_ICON[d.type]}</div>
       <div class="card-body">
         <div class="card-title">${title || d.label}</div>
         <div class="card-focus">${d.focus}</div>
@@ -492,7 +500,7 @@ function homeHtml() {
 
   const golfCard = `
     <div class="group-h"><h2>Golf</h2></div>
-    ${card("pre-golf", I.flag, "Pre-round mobility")}`;
+    ${card("pre-golf", "Pre-round mobility")}`;
 
   const full = `
     <div class="group-h"><h2>Full Body</h2></div>
@@ -513,11 +521,11 @@ function homeHtml() {
     <div class="rows">${ROTATION.map(id => card(id)).join("")}</div>
     <div class="apps">
       <a class="card app app-google" href="fitbit://" target="_blank" rel="noopener">
-        <div class="app-top"><div class="card-letter">${I.google}</div>${I.ext}</div>
+        <div class="app-top"><div class="card-tile">${I.google}</div>${I.ext}</div>
         <div class="card-title">Google Health</div>
       </a>
       <a class="card app app-spotify" href="https://open.spotify.com" target="_blank" rel="noopener">
-        <div class="app-top"><div class="card-letter">${I.spotify}</div>${I.ext}</div>
+        <div class="app-top"><div class="card-tile">${I.spotify}</div>${I.ext}</div>
         <div class="card-title">Spotify</div>
       </a>
     </div>

@@ -147,7 +147,7 @@ const ALL_DAYS = [
     ]
   },
   {
-    id: "recovery", label: "Recovery", tile: "R", focus: "Easy cardio, a full-body circuit, arms & calves - no heavy legs",
+    id: "recovery", label: "Recovery", focus: "Easy cardio, a full-body circuit, arms & calves - no heavy legs",
     type: "recovery", color: "#B79CFF", optional: true,
     phases: [
       { name: "Cardio", sub: "Conversational on the bike, then a few moderate-but-easy rounds. If your legs are screaming, stay easy.", rows: [
@@ -202,7 +202,7 @@ const ALL_DAYS = [
     ]
   },
   {
-    id: "full-body", label: "Full Body", tile: "F", focus: "Legs, push, pull & core in one hit - for short weeks and travel",
+    id: "full-body", label: "Full Body", focus: "Legs, push, pull & core in one hit - for short weeks and travel",
     type: "full", color: "#FF8A5C",
     phases: [
       { name: "Workout", sub: "No rest inside a superset, about 60 sec between rounds. Built for a hotel gym: dumbbells and a bench cover almost all of it, with a bodyweight swap where a machine might be missing. Legs first while you're fresh, then upper, core rides along as the third move. Short on time? First three groups only.", rows: [
