@@ -122,7 +122,7 @@ const ALL_DAYS = [
     ]
   },
   {
-    id: "upper-b", label: "Upper B", focus: "Back, rear delts, posture & core",
+    id: "upper-b", label: "Upper B", focus: "Back, shoulders, posture & core",
     type: "upper", color: "#7CC4FF",
     phases: [
       { name: "Workout", sub: "No rest inside a superset, about 60 sec between rounds. The pace is the conditioning.", rows: [
@@ -135,9 +135,8 @@ const ALL_DAYS = [
         { ss: "3", ord: "3A", ex: "Hanging TRX Row", link: "https://www.youtube.com/watch?v=N_14s8zFOms", rp: "Heavy / 3 x 10", note: "Straps set short, squeeze the shoulder blades. Walk the feet forward to make it harder.", posture: "Head back, shoulder blades back" },
         { ss: "", ord: "3B", ex: "TRX Bicep Curl", link: "https://www.youtube.com/watch?v=Pa8Mls8saXc", rp: "3 x 12-15", note: "Lean back, elbows high, curl your body up. Straps are already set from the rows." },
         { ss: "", ord: "3C", ex: "Swimming Circles", link: "https://www.youtube.com/watch?v=6fPl70d17sY", rp: "3 x 10", note: "Face down, lift chest and legs, small circles with the arms - the extension side of the trunk, and a posture reset for the laptop hours.", posture: "Head back, shoulder blades back" },
-        { ss: "4", ord: "4A", ex: "Bent-Over Rear Delt Fly", link: "https://www.youtube.com/results?search_query=Bent-Over+Rear+Delt+Fly", rp: "3 x 15", note: "Chest on an incline bench or hinged over, light dumbbells, sweep out to the sides with the elbows slightly bent. Rear delts pull the shoulders back.", posture: "Head back, shoulder blades back" },
-        { ss: "", ord: "4B", ex: "Single-Arm Cable Lateral Raise", link: "https://www.youtube.com/results?search_query=single+arm+cable+lateral+raise", rp: "3 x 12 / side", note: "Low pulley across the body, lead with the elbow to shoulder height. Constant tension on the side delt.", posture: "Shoulder blades back" },
-        { ss: "", ord: "4C", ex: "Hollow Body Hold", link: "https://www.youtube.com/results?search_query=hollow+body+hold", rp: "3 x 30 sec", note: "Low back pressed down, ribs pulled to the hips, arms and legs extended just off the floor. Bend the knees to make it easier." }
+        { ss: "4", ord: "4A", ex: "Seated Dumbbell Overhead Press", link: "https://www.youtube.com/results?search_query=seated+dumbbell+overhead+press", brace: true, rp: "3 x 8-10", note: "Bench upright, back flat against the pad. Press the bells from shoulder height to just over the head, then lower under control. Ribs down so the low back stays on the pad.", posture: "Shoulder blades back" },
+        { ss: "", ord: "4B", ex: "Seated Overhead Dumbbell Tricep Extension", link: "https://www.youtube.com/results?search_query=seated+overhead+dumbbell+tricep+extension", brace: true, rp: "3 x 10-12", note: "Same bench. One heavy dumbbell held in both hands, press it overhead, then lower it behind the head with the elbows pointing up and close to the ears. Extend back up without the elbows flaring. Long-head triceps." }
       ]},
       { name: "Sauna", sub: "Finish the session here.", rows: [
         { ss: "1", ord: "1A", ex: "Sauna", rp: "10 min", note: "Easy heat, sit and breathe. Hydrate before and after." }
