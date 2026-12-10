@@ -78,7 +78,7 @@ const ALL_DAYS = [
     ]
   },
   {
-    id: "upper-a", label: "Upper A", focus: "Arms, shoulders & abs, pull-led",
+    id: "upper-a", label: "Upper A", focus: "Arms & shoulders first, abs along for the ride",
     type: "upper", color: "#7CC4FF",
     phases: [
       { name: "Workout", sub: "No rest inside a superset, about 60 sec between rounds. The pace is the conditioning.", rows: [
@@ -88,7 +88,7 @@ const ALL_DAYS = [
         { ss: "2", ord: "2A", ex: "Cable Face Pull (rope)", link: "https://www.youtube.com/results?search_query=Cable+Face+Pull+(rope)", rp: "3 x 15", note: "Rope at head height, pull to the face and split the ends, elbows high. Rear delts and mid-back.", posture: "Head back, shoulder blades back" },
         { ss: "", ord: "2B", ex: "Rope Tricep Overhead Extension", link: "https://www.youtube.com/results?search_query=rope+tricep+overhead+extension", brace: true, rp: "3 x 12", note: "Same rope, slide the pulley to the bottom and face away. Elbows by your ears, extend overhead and split the rope at the top." },
         { ss: "", ord: "2C", ex: "Pallof Press (with hold)", link: "https://www.youtube.com/watch?v=HXrLaqNIkTs", rp: "3 x 8 / side", note: "Same cable, drop it to chest height and clip on a handle. Press out, hold 3 sec, resist the pull - anti-rotation core for the swing." },
-        { ss: "3", ord: "3A", ex: "Chest-Supported Dumbbell Row", link: "https://www.youtube.com/results?search_query=chest+supported+dumbbell+row", rp: "3 x 10", note: "Back to the incline bench from set 1, chest down on the pad, row both bells to the hips. Mid-back with zero low-back load.", posture: "Head back, shoulder blades back" },
+        { ss: "3", ord: "3A", ex: "Dumbbell Spider Curl", link: "https://www.youtube.com/results?search_query=dumbbell+spider+curl", rp: "3 x 10-12", note: "Back to the incline bench from set 1, chest down on the pad, arms hanging straight. Curl both bells without letting the elbows drift forward, squeeze at the top. Short-head biceps with zero swing and zero low-back load." },
         { ss: "", ord: "3B", ex: "Dumbbell Skull Crusher", link: "https://www.youtube.com/results?search_query=dumbbell+skull+crusher", rp: "3 x 10-12", note: "Same bench, flat or a notch up. Neutral grip, elbows point at the ceiling and stay still, lower the bells beside the head. Long-head triceps." },
         { ss: "", ord: "3C", ex: "Lying Plate Pass", link: "https://www.youtube.com/watch?v=y-y-EKnieNA", rp: "3 x 10", note: "Lower the plate behind your head, lift and pass it onto your shins, lower the legs, reverse. Low back glued to the floor." },
         { ss: "4", ord: "4A", ex: "Wide Grip Barbell Curl (squat rack)", link: "https://www.youtube.com/results?search_query=wide+grip+barbell+curl", rp: "3 x 10", note: "Set the bar in the squat rack at hip height so you can lift it out clean. Hands wider than shoulders, elbows pinned, no swing.", posture: "Head back, shoulder blades back" },
@@ -122,18 +122,18 @@ const ALL_DAYS = [
     ]
   },
   {
-    id: "upper-b", label: "Upper B", focus: "Back, shoulders, posture & core",
+    id: "upper-b", label: "Upper B", focus: "Arms & shoulders, with back, posture & core",
     type: "upper", color: "#7CC4FF",
     phases: [
       { name: "Workout", sub: "No rest inside a superset, about 60 sec between rounds. The pace is the conditioning.", rows: [
-        { ss: "1", ord: "1A", ex: "Single-Arm Dumbbell Row (supported)", link: "https://www.youtube.com/results?search_query=Single-Arm+Dumbbell+Row+(supported)", rp: "3 x 10 / side", note: "One hand and one knee on the bench, pull the bell to the hip. Back flat, no twist.", posture: "Head back, shoulder blades back" },
+        { ss: "1", ord: "1A", ex: "Single-Arm Cable Lateral Raise", link: "https://www.youtube.com/results?search_query=single+arm+cable+lateral+raise", rp: "3 x 12 / side", note: "Low pulley across the body, lead with the elbow to shoulder height. Constant tension on the side delt, the width you're building.", posture: "Shoulder blades back" },
         { ss: "", ord: "1B", ex: "Feet-Elevated Push-Ups (feet on box)", link: "https://www.youtube.com/watch?v=4aUUcfwyfE0", brace: true, rp: "3 x 10-12", note: "Box sits under the TRX - loads the upper chest and front delts." },
         { ss: "", ord: "1C", ex: "TRX Fallout OR GHD Sit-Ups", link: "https://www.youtube.com/watch?v=3X8UHOVMXuQ", rp: "3 x 8-10", note: "Arms out in front, lean forward and let the arms travel overhead - anti-extension, same job as an ab wheel. Squeeze the glutes and tuck the pelvis first; the moment the low back arches you've gone too far." },
         { ss: "2", ord: "2A", ex: "Pull-Up Giant Set", link: "https://www.youtube.com/watch?v=UA5J55gATzo", rp: "1 set each variation", note: "Standard / Chin-Up / Wide / Neutral, back to back. Lean into the Chin-Ups - that's where the biceps drive. Loop a light band under a foot to push past the first few reps.", posture: "Head back, shoulder blades back" },
         { ss: "", ord: "2B", ex: "Rope Tricep Pushdown", link: "https://www.youtube.com/results?search_query=rope+tricep+pushdown", brace: true, rp: "3 x 12", note: "Pull then push, no wasted rest. Elbows tucked, split the rope at the bottom." },
         { ss: "", ord: "2C", ex: "Hanging Leg or Knee Raise", link: "https://www.youtube.com/watch?v=Pr1ieGZ5atk", rp: "3 x 10-12", note: "Same bar you're already hanging from - straight legs or bent knees, whichever you can control. Slow on the way down, no swing." },
-        { ss: "3", ord: "3A", ex: "Hanging TRX Row", link: "https://www.youtube.com/watch?v=N_14s8zFOms", rp: "Heavy / 3 x 10", note: "Straps set short, squeeze the shoulder blades. Walk the feet forward to make it harder.", posture: "Head back, shoulder blades back" },
-        { ss: "", ord: "3B", ex: "TRX Bicep Curl", link: "https://www.youtube.com/watch?v=Pa8Mls8saXc", rp: "3 x 12-15", note: "Lean back, elbows high, curl your body up. Straps are already set from the rows." },
+        { ss: "3", ord: "3A", ex: "TRX Y-Fly", link: "https://www.youtube.com/results?search_query=TRX+Y+fly", rp: "3 x 12", note: "Straps at chest height, lean back with straight arms, then raise them overhead into a Y. Rear delts and lower traps. Walk the feet forward to make it harder.", posture: "Head back, shoulder blades back" },
+        { ss: "", ord: "3B", ex: "TRX Bicep Curl", link: "https://www.youtube.com/watch?v=Pa8Mls8saXc", rp: "3 x 12-15", note: "Lean back, elbows high, curl your body up. Straps are already set from the Y-flies." },
         { ss: "", ord: "3C", ex: "Swimming Circles", link: "https://www.youtube.com/watch?v=6fPl70d17sY", rp: "3 x 10", note: "Face down, lift chest and legs, small circles with the arms - the extension side of the trunk, and a posture reset for the laptop hours.", posture: "Head back, shoulder blades back" },
         { ss: "4", ord: "4A", ex: "Seated Dumbbell Curl to Overhead Press", link: "https://www.youtube.com/results?search_query=seated+dumbbell+curl+to+press", brace: true, rp: "3 x 8-10", note: "Bench upright, back flat against the pad, a dumbbell in each hand with the arms hanging down. Curl both bells to the shoulders, then press them overhead. Reverse it on the way down: lower to the shoulders, then uncurl to the start. Ribs down so the low back stays on the pad.", posture: "Shoulder blades back" },
         { ss: "", ord: "4B", ex: "Seated Overhead Dumbbell Tricep Extension", link: "https://www.youtube.com/results?search_query=seated+overhead+dumbbell+tricep+extension", brace: true, rp: "3 x 10-12", note: "Same bench. One heavy dumbbell held in both hands, press it overhead, then lower it behind the head with the elbows pointing up and close to the ears. Extend back up without the elbows flaring. Long-head triceps." }
